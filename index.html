@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VapeStore — Sistem Informasi Penjualan</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon"><i class="fas fa-cloud"></i></span>
+      <span class="logo-text">VapeStore</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard">
+        <i class="fas fa-chart-line"></i><span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-page="produk">
+        <i class="fas fa-box-open"></i><span>Produk</span>
+      </a>
+      <a href="#" class="nav-item" data-page="penjualan">
+        <i class="fas fa-receipt"></i><span>Penjualan</span>
+      </a>
+      <a href="#" class="nav-item" data-page="pelanggan">
+        <i class="fas fa-users"></i><span>Pelanggan</span>
+      </a>
+      <a href="#" class="nav-item" data-page="laporan">
+        <i class="fas fa-file-chart-column"></i><span>Laporan</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="avatar">A</div>
+        <div>
+          <div class="user-name">Admin</div>
+          <div class="user-role">Super Admin</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content" id="mainContent">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="Cari produk, transaksi..." id="globalSearch"/>
+        </div>
+        <button class="notif-btn"><i class="fas fa-bell"></i><span class="badge">3</span></button>
+      </div>
+    </header>
+
+    <!-- ===== PAGE: DASHBOARD ===== -->
+    <section class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1>Selamat Datang, Admin 👋</h1>
+        <p>Ringkasan performa penjualan hari ini</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card" style="--accent:#ff6b35">
+          <div class="stat-icon"><i class="fas fa-money-bill-wave"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-revenue">Rp 0</div>
+            <div class="stat-label">Total Pendapatan</div>
+            <div class="stat-change positive"><i class="fas fa-arrow-up"></i> 12.4% dari bulan lalu</div>
+          </div>
+        </div>
+        <div class="stat-card" style="--accent:#00d9a6">
+          <div class="stat-icon"><i class="fas fa-shopping-bag"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-orders">0</div>
+            <div class="stat-label">Total Transaksi</div>
+            <div class="stat-change positive"><i class="fas fa-arrow-up"></i> 8.1% dari bulan lalu</div>
+          </div>
+        </div>
+        <div class="stat-card" style="--accent:#8b5cf6">
+          <div class="stat-icon"><i class="fas fa-box-open"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-products">0</div>
+            <div class="stat-label">Total Produk</div>
+            <div class="stat-change neutral"><i class="fas fa-minus"></i> Stabil</div>
+          </div>
+        </div>
+        <div class="stat-card" style="--accent:#f59e0b">
+          <div class="stat-icon"><i class="fas fa-users"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-customers">0</div>
+            <div class="stat-label">Total Pelanggan</div>
+            <div class="stat-change positive"><i class="fas fa-arrow-up"></i> 5.3% dari bulan lalu</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card chart-card">
+          <div class="card-header">
+            <h3>Grafik Penjualan (7 Hari)</h3>
+          </div>
+          <canvas id="salesChart" height="200"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Produk Terlaris</h3></div>
+          <div class="top-products" id="topProductsList"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>Transaksi Terbaru</h3></div>
+        <div class="table-wrapper">
+          <table class="data-table" id="recentTransTable">
+            <thead>
+              <tr><th>ID</th><th>Pelanggan</th><th>Produk</th><th>Total</th><th>Status</th><th>Tanggal</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE: PRODUK ===== -->
+    <section class="page" id="page-produk">
+      <div class="page-header">
+        <h1>Manajemen Produk</h1>
+        <button class="btn btn-primary" id="btnTambahProduk"><i class="fas fa-plus"></i> Tambah Produk</button>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" class="input-field" placeholder="Cari produk..." id="searchProduk"/>
+        <select class="input-field" id="filterKategori">
+          <option value="">Semua Kategori</option>
+          <option>Mod / Device</option>
+          <option>Pod System</option>
+          <option>Liquid</option>
+          <option>Coil & Aksesoris</option>
+        </select>
+      </div>
+
+      <div class="products-grid" id="productsGrid"></div>
+    </section>
+
+    <!-- ===== PAGE: PENJUALAN ===== -->
+    <section class="page" id="page-penjualan">
+      <div class="page-header">
+        <h1>Transaksi Penjualan</h1>
+        <button class="btn btn-primary" id="btnTambahTransaksi"><i class="fas fa-plus"></i> Transaksi Baru</button>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" class="input-field" placeholder="Cari transaksi..." id="searchTransaksi"/>
+        <select class="input-field" id="filterStatus">
+          <option value="">Semua Status</option>
+          <option>Lunas</option>
+          <option>Pending</option>
+          <option>Batal</option>
+        </select>
+        <input type="date" class="input-field" id="filterTanggal"/>
+      </div>
+
+      <div class="card">
+        <div class="table-wrapper">
+          <table class="data-table" id="transaksiTable">
+            <thead>
+              <tr><th>ID</th><th>Pelanggan</th><th>Produk</th><th>Qty</th><th>Total</th><th>Status</th><th>Tanggal</th><th>Aksi</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE: PELANGGAN ===== -->
+    <section class="page" id="page-pelanggan">
+      <div class="page-header">
+        <h1>Data Pelanggan</h1>
+        <button class="btn btn-primary" id="btnTambahPelanggan"><i class="fas fa-plus"></i> Tambah Pelanggan</button>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" class="input-field" placeholder="Cari pelanggan..." id="searchPelanggan"/>
+      </div>
+
+      <div class="card">
+        <div class="table-wrapper">
+          <table class="data-table" id="pelangganTable">
+            <thead>
+              <tr><th>ID</th><th>Nama</th><th>No. HP</th><th>Email</th><th>Total Pembelian</th><th>Terakhir Beli</th><th>Aksi</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE: LAPORAN ===== -->
+    <section class="page" id="page-laporan">
+      <div class="page-header">
+        <h1>Laporan Penjualan</h1>
+        <button class="btn btn-outline" id="btnExport"><i class="fas fa-download"></i> Export CSV</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card" style="--accent:#ff6b35">
+          <div class="stat-icon"><i class="fas fa-calendar-day"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="lap-harian">Rp 0</div>
+            <div class="stat-label">Pendapatan Hari Ini</div>
+          </div>
+        </div>
+        <div class="stat-card" style="--accent:#00d9a6">
+          <div class="stat-icon"><i class="fas fa-calendar-week"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="lap-mingguan">Rp 0</div>
+            <div class="stat-label">Pendapatan Minggu Ini</div>
+          </div>
+        </div>
+        <div class="stat-card" style="--accent:#8b5cf6">
+          <div class="stat-icon"><i class="fas fa-calendar-alt"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="lap-bulanan">Rp 0</div>
+            <div class="stat-label">Pendapatan Bulan Ini</div>
+          </div>
+        </div>
+        <div class="stat-card" style="--accent:#f59e0b">
+          <div class="stat-icon"><i class="fas fa-percent"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="lap-margin">0%</div>
+            <div class="stat-label">Rata-rata Margin</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>Detail Laporan Per Produk</h3></div>
+        <div class="table-wrapper">
+          <table class="data-table" id="laporanTable">
+            <thead>
+              <tr><th>Produk</th><th>Kategori</th><th>Terjual</th><th>Pendapatan</th><th>Stok Tersisa</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== MODAL ===== -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Form</h3>
+        <button class="modal-close" id="modalClose"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="modalCancel">Batal</button>
+        <button class="btn btn-primary" id="modalSave">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
